@@ -21,7 +21,18 @@ const APP_DATA = IS_MAC
 
 const PORT_FILE = path.join(APP_DATA, 'Antigravity', 'DevToolsActivePort');
 const PID_FILE = path.join(__dirname, '.watch.pid');
-const CONFIG_FILE = path.join(__dirname, 'config.json');
+
+const DATA_DIR = path.join(os.homedir(), '.gemini', 'antigravity', 'sidecar_data', 'agy-claude-style');
+try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch {}
+const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
+
+// Migrate / seed config from bundle if persistent config does not exist yet
+try {
+  const localBundleConfig = path.join(__dirname, 'config.json');
+  if (!fs.existsSync(CONFIG_FILE) && fs.existsSync(localBundleConfig)) {
+    fs.copyFileSync(localBundleConfig, CONFIG_FILE);
+  }
+} catch {}
 
 const DEFAULT_CONFIG = {
   language: 'zh-CN',
@@ -55,6 +66,7 @@ const DEFAULT_CONFIG = {
   smoothCaret: true,
   sidebarRestyle: true,
   sidebarCompact: false,
+  windowUnreadTitle: true,
   placeholderStyle: 'studio',
   autoRelaunchWithCdp: true,
   exitOnHostClose: false,
@@ -94,6 +106,7 @@ const CONFIG_VALIDATORS = {
   smoothCaret: 'boolean',
   sidebarRestyle: 'boolean',
   sidebarCompact: 'boolean',
+  windowUnreadTitle: 'boolean',
   placeholderStyle: ['studio', 'host'],
   autoRelaunchWithCdp: 'boolean',
   exitOnHostClose: 'boolean',
@@ -289,7 +302,7 @@ function readCss() {
   return fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
 }
 
-const RUNTIME_PARTS = ['zh-pack-extra.js', 'i18n-locales.js', 'i18n-core.js', 'sidecar-core.js', 'usage-core.js', 'ripple-core.js', 'mascot-core.js', 'focus-core.js', 'crab-assets.js', 'effort-core.js', 'perf-assets.js', 'ui-runtime.js'];
+const RUNTIME_PARTS = ['zh-pack-extra.js', 'i18n-locales.js', 'i18n-core.js', 'sidecar-core.js', 'usage-core.js', 'ripple-core.js', 'mascot-core.js', 'focus-core.js', 'crab-assets.js', 'effort-core.js', 'perf-assets.js', 'unread-title.js', 'ui-runtime.js'];
 
 function readRuntimeBundle() {
   return RUNTIME_PARTS.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');

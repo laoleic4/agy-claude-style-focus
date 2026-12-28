@@ -10,6 +10,11 @@
 //   Options: --exit-on-host-close, --startup-grace <sec> (default 90s), --poll-ms <ms>, --replace
 const fs = require('fs');
 const path = require('path');
+
+// Prevent unhandled EPIPE crashes when stdout/stderr is closed (common in daemon/sidecar mode)
+process.stdout?.on('error', (err) => { if (err.code === 'EPIPE') return; });
+process.stderr?.on('error', (err) => { if (err.code === 'EPIPE') return; });
+
 let cdpApi = require('./cdp');
 const {
   PID_FILE,
