@@ -67,6 +67,7 @@ const DEFAULT_CONFIG = {
   sidebarRestyle: true,
   sidebarCompact: false,
   windowUnreadTitle: true,
+  hideOnClose: true,
   placeholderStyle: 'studio',
   autoRelaunchWithCdp: true,
   exitOnHostClose: false,
@@ -107,6 +108,7 @@ const CONFIG_VALIDATORS = {
   sidebarRestyle: 'boolean',
   sidebarCompact: 'boolean',
   windowUnreadTitle: 'boolean',
+  hideOnClose: 'boolean',
   placeholderStyle: ['studio', 'host'],
   autoRelaunchWithCdp: 'boolean',
   exitOnHostClose: 'boolean',
@@ -302,7 +304,7 @@ function readCss() {
   return fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
 }
 
-const RUNTIME_PARTS = ['zh-pack-extra.js', 'i18n-locales.js', 'i18n-core.js', 'sidecar-core.js', 'usage-core.js', 'ripple-core.js', 'mascot-core.js', 'focus-core.js', 'crab-assets.js', 'effort-core.js', 'perf-assets.js', 'unread-title.js', 'ui-runtime.js'];
+const RUNTIME_PARTS = ['zh-pack-extra.js', 'i18n-locales.js', 'i18n-core.js', 'sidecar-core.js', 'usage-core.js', 'ripple-core.js', 'mascot-core.js', 'focus-core.js', 'crab-assets.js', 'effort-core.js', 'perf-assets.js', 'unread-title.js', 'hide-on-close.js', 'ui-runtime.js'];
 
 function readRuntimeBundle() {
   return RUNTIME_PARTS.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');

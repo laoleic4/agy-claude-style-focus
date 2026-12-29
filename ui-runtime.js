@@ -62,6 +62,8 @@
   const i18nLocales = globalThis.__agCsLocales;
   const unreadTitleFeature = globalThis.__agCsFeatures?.unreadTitle || null;
   let unreadTitleHandle = null;
+  const hideOnCloseFeature = globalThis.__agCsFeatures?.hideOnClose || null;
+  let hideOnCloseHandle = null;
   const domTranslator =
     i18nCore && i18nLocales && typeof i18nCore.createDomTranslator === 'function'
       ? i18nCore.createDomTranslator(i18nLocales.resolveLocaleBundle)
@@ -7154,6 +7156,7 @@
     syncComposers();
     ensureSettingsSection();
     try { unreadTitleHandle?.sync?.(); } catch {}
+    try { hideOnCloseHandle?.sync?.(); } catch {}
   }
 
   function scheduleSync() {
@@ -7836,6 +7839,14 @@
         });
       } catch {}
     }
+    if (hideOnCloseFeature && typeof hideOnCloseFeature.create === 'function') {
+      try {
+        hideOnCloseHandle = hideOnCloseFeature.create({
+          getCfg: () => cfg,
+          isDestroyed: () => destroyed,
+        });
+      } catch {}
+    }
 
     pollTimer = setInterval(() => {
       if (destroyed) return;
@@ -7943,6 +7954,7 @@
         unmountCrab,
         restoreGreetings,
         () => unreadTitleHandle && typeof unreadTitleHandle.destroy === 'function' && unreadTitleHandle.destroy(),
+        () => hideOnCloseHandle && typeof hideOnCloseHandle.destroy === 'function' && hideOnCloseHandle.destroy(),
         () => domTranslator && typeof domTranslator.destroy === 'function' && domTranslator.destroy(),
       ]) {
         try {
