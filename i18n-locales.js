@@ -2910,11 +2910,13 @@
     if (BUNDLE_CACHE[key]) return BUNDLE_CACHE[key];
     const cols = BUNDLE_COLS[key];
     const dict = Object.create(null);
-    if (key === 'zh-CN') {
-      let zhExtra = typeof globalThis !== 'undefined' ? globalThis.__agCsZhPackExtra : null;
+    if (key === 'zh-CN' || key === 'zh-TW') {
+      const globalKey = key === 'zh-TW' ? '__agCsZhTwPackExtra' : '__agCsZhPackExtra';
+      const modPath = key === 'zh-TW' ? './zh-tw-pack-extra.js' : './zh-pack-extra.js';
+      let zhExtra = typeof globalThis !== 'undefined' ? globalThis[globalKey] : null;
       if (!zhExtra && typeof require === 'function') {
         try {
-          zhExtra = require('./zh-pack-extra.js');
+          zhExtra = require(modPath);
         } catch {}
       }
       if (zhExtra && zhExtra.EXTRA_EXACT) {
@@ -2923,6 +2925,13 @@
           if (Object.prototype.hasOwnProperty.call(ex, ek)) dict[ek] = ex[ek];
         }
       }
+    }
+    if (key === 'yue') {
+      dict['to use Gemini models at API pricing for chats on this computer.'] = '以便喺呢部電腦嘅對話中按 API 定價使用 Gemini 模型。';
+      dict['to use Gemini models at API pricing for chats on this computer'] = '以便喺呢部電腦嘅對話中按 API 定價使用 Gemini 模型';
+    } else if (key === 'ja') {
+      dict['to use Gemini models at API pricing for chats on this computer.'] = 'を使用して、このコンピューターのチャットで Gemini モデルを API 料金で利用できます。';
+      dict['to use Gemini models at API pricing for chats on this computer'] = 'を使用して、このコンピューターのチャットで Gemini モデルを API 料金で利用できます';
     }
     for (let i = 0; i < DICT_ROWS.length; i++) {
       const row = DICT_ROWS[i];
@@ -2933,11 +2942,13 @@
       const row = RULE_ROWS[i];
       rules.push([row[0], row[1], row[cols.rule]]);
     }
-    if (key === 'zh-CN') {
-      let zhExtra = typeof globalThis !== 'undefined' ? globalThis.__agCsZhPackExtra : null;
+    if (key === 'zh-CN' || key === 'zh-TW') {
+      const globalKey = key === 'zh-TW' ? '__agCsZhTwPackExtra' : '__agCsZhPackExtra';
+      const modPath = key === 'zh-TW' ? './zh-tw-pack-extra.js' : './zh-pack-extra.js';
+      let zhExtra = typeof globalThis !== 'undefined' ? globalThis[globalKey] : null;
       if (!zhExtra && typeof require === 'function') {
         try {
-          zhExtra = require('./zh-pack-extra.js');
+          zhExtra = require(modPath);
         } catch {}
       }
       if (zhExtra && Array.isArray(zhExtra.EXTRA_RULES)) {
@@ -2945,6 +2956,29 @@
           rules.push(zhExtra.EXTRA_RULES[i]);
         }
       }
+    }
+    if (key === 'yue') {
+      rules.unshift([
+        '^You have used some of your 5 hour limit, it will fully refresh in less than a minute\\.$',
+        'i',
+        '你已用咗部分 5 小時額度，將會喺唔到 1 分鐘後完全重設。',
+      ]);
+      rules.push([
+        '^You have used some of your 5 hour limit, it will fully refresh in (.+)\\.$',
+        'i',
+        '你已用咗部分 5 小時額度，將會喺 $1 後完全重設。',
+      ]);
+    } else if (key === 'ja') {
+      rules.unshift([
+        '^You have used some of your 5 hour limit, it will fully refresh in less than a minute\\.$',
+        'i',
+        '5 時間の上限の一部を使用しました。1 分以内に完全にリセットされます。',
+      ]);
+      rules.push([
+        '^You have used some of your 5 hour limit, it will fully refresh in (.+)\\.$',
+        'i',
+        '5 時間の上限の一部を使用しました。$1 後に完全にリセットされます。',
+      ]);
     }
     const timeRules = [];
     for (let i = 0; i < TIME_RULE_ROWS.length; i++) {
