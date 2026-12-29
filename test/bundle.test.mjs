@@ -512,8 +512,10 @@ test('inject expression mounts and REMOVE_EXPRESSION cleanly tears down on simul
     const settingKeys = new Set(
       appearancePanel.querySelectorAll('#ag-cs-settings-sec button').map((b) => b.getAttribute('data-ag-cs-key'))
     );
-    assert.equal(settingKeys.size, 30);
+    assert.equal(settingKeys.size, 32);
     assert.ok(settingKeys.has('cornerApiChip'));
+    assert.ok(settingKeys.has('windowUnreadTitle'));
+    assert.ok(settingKeys.has('hideOnClose'));
     for (const expectedKey of [
       'language',
       'homeLayout',

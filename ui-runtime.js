@@ -1310,6 +1310,14 @@
     '[data-testid="planner-response-text"] h2',
     '[data-testid="planner-response-text"] h3',
     '[data-testid="planner-response-text"] h4',
+    '[data-markdown-root] p',
+    '[data-markdown-root] li',
+    '[data-markdown-root] table',
+    '[data-markdown-root] blockquote',
+    '[data-markdown-root] h1',
+    '[data-markdown-root] h2',
+    '[data-markdown-root] h3',
+    '[data-markdown-root] h4',
     'pre', 'code', '.code-block',
     '[data-testid="worked-for-collapsible"]', '[data-testid="thinking-collapsible-trigger"]',
     '[data-testid="overlay-scrollbar"]', '[data-testid="conversation-navigator"]',
@@ -3642,7 +3650,7 @@
     }
     if (!view || !focusCore) return;
 
-    const candidates = new Set(Array.from(view.querySelectorAll('[data-testid="planner-response-text"] pre'))
+    const candidates = new Set(Array.from(view.querySelectorAll('[data-testid="planner-response-text"] pre, [data-testid="agent-response"] [data-markdown-root] pre'))
       .filter((pre) => !pre.closest(SUBAGENT_CONVERSATION)));
     for (const [pre, fold] of codeFolds) {
       if (!candidates.has(pre)) removeCodeFold(pre, fold);
@@ -6023,7 +6031,8 @@
     const latest = Array.from(viewport.querySelectorAll(USER_MESSAGE_STEP + ', ' + AGENT_RESPONSE))
       .findLast((node) => node.closest(CONVERSATION_VIEW) === view && !node.closest(SUBAGENT_CONVERSATION));
     if (!latest?.matches(AGENT_RESPONSE) || dismissedFollowUps.has(latest)) return null;
-    const roots = latest.querySelectorAll('[data-testid="planner-response-text"] [data-markdown-root]');
+    let roots = latest.querySelectorAll('[data-testid="planner-response-text"] [data-markdown-root]');
+    if (!roots.length) roots = latest.querySelectorAll('[data-markdown-root]');
     const text = focusCore.extractFollowUpSuggestion(collectFollowUpBlocks(roots), getLang());
     return text ? { card, editor, placeholder, response: latest, text } : null;
   }
@@ -6870,6 +6879,24 @@
           [false, ui.offLabel || 'Off'],
         ],
       },
+      windowUnreadTitle: {
+        key: 'windowUnreadTitle',
+        title: ui.setUnreadTitleTitle || 'Window Title Unread Badge',
+        desc: ui.setUnreadTitleDesc || 'Prefix window title with (N) when background conversations finish or await approval.',
+        opts: [
+          [true, ui.onLabel || 'On'],
+          [false, ui.offLabel || 'Off'],
+        ],
+      },
+      hideOnClose: {
+        key: 'hideOnClose',
+        title: ui.setHideOnCloseTitle || 'Hide Window on Close',
+        desc: ui.setHideOnCloseDesc || 'Hide Antigravity to background when clicking close (Ctrl+Q / Alt+F4 still quits).',
+        opts: [
+          [true, ui.onLabel || 'On'],
+          [false, ui.offLabel || 'Off'],
+        ],
+      },
       sprintMinutes: {
         key: 'sprintMinutes',
         title: ui.setSprintTitle || 'Focus Sprint Timer (Alt+Shift+P)',
@@ -6969,7 +6996,7 @@
       {
         id: 'focus',
         title: ui.grpFocus || 'Focus Flow & Starlight',
-        keys: ['focusMode', 'historyNavigation', 'followUpSuggestions', 'sprintMinutes', 'meteorRide', 'costGuard'],
+        keys: ['focusMode', 'historyNavigation', 'followUpSuggestions', 'sprintMinutes', 'meteorRide', 'costGuard', 'windowUnreadTitle', 'hideOnClose'],
       },
       {
         id: 'telemetry',

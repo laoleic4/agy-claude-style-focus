@@ -30,6 +30,8 @@
   "smoothCaret": true,
   "sidebarRestyle": true,
   "sidebarCompact": false,
+  "windowUnreadTitle": true,
+  "hideOnClose": true,
   "placeholderStyle": "studio",
   "autoRelaunchWithCdp": true,
   "exitOnHostClose": false
