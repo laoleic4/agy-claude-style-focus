@@ -215,6 +215,9 @@
     let compiledAllRules = [];
     let sentenceMap = new Map();
     let fragmentSet = new Set();
+    const HAS_LATIN = /[A-Za-z]/;
+    const MISS_CACHE_MAX = 2048;
+    const missCache = new Set();
     let origHtmlLang = null;
     let htmlLangCaptured = false;
     let sincePrune = 0;
@@ -226,10 +229,12 @@
       compiledAllRules = [];
       sentenceMap = new Map();
       fragmentSet = new Set();
+      missCache.clear();
     }
 
     function compileBundle(nextBundle) {
       bundle = nextBundle;
+      missCache.clear();
       const baseRules = nextBundle.rules || [];
       const extra = resolveExtraRules ? resolveExtraRules(nextBundle.lang) || [] : [];
       compiledRules = baseRules.concat(extra).map(([src, flags, to]) => ({
@@ -309,6 +314,9 @@
         const d = lookup(text, el);
         if (d != null) return d;
       }
+      if (!HAS_LATIN.test(text)) return null;
+      const missKey = zone + ':' + text;
+      if (missCache.has(missKey)) return null;
       const list = zone === 2 ? compiledAllRules : compiledTimeRules;
       for (const rule of list) {
         const m = text.match(rule.re);
@@ -317,6 +325,8 @@
           if (applied != null) return applied;
         }
       }
+      if (missCache.size >= MISS_CACHE_MAX) missCache.clear();
+      missCache.add(missKey);
       return null;
     }
 

@@ -219,7 +219,7 @@
     document.addEventListener('visibilitychange', onFocusOrVisible);
     timer = setInterval(() => {
       if (!document.hidden && isEnabled()) pollTrajectories(false);
-    }, 1800);
+    }, 3000);
 
     return {
       sync() {
