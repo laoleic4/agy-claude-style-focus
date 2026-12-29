@@ -211,7 +211,7 @@ html[data-ag-cs-style][data-ag-cs-color-scheme]:is([data-ag-cs-palette="obsidian
   --vscode-textLink-foreground: var(--link) !important;
 }
 
-html[data-ag-cs-style]:is([data-ag-cs-palette="crystal"], [data-ag-cs-palette="alabaster"], [data-ag-cs-palette="sepia"], [data-ag-cs-palette="sage"]) [data-testid="planner-response-text"] pre > .bg-muted {
+html[data-ag-cs-style]:is([data-ag-cs-palette="crystal"], [data-ag-cs-palette="alabaster"], [data-ag-cs-palette="sepia"], [data-ag-cs-palette="sage"]) :is([data-testid="planner-response-text"], [data-testid="agent-response"] [data-markdown-root]) pre > .bg-muted {
   background-color: var(--code-background) !important;
   border-color: color-mix(in srgb, var(--border) 60%, var(--foreground)) !important;
   color: var(--code-foreground);
@@ -266,7 +266,7 @@ html[data-ag-cs-style][data-ag-cs-color-scheme="dark"]:not([data-ag-cs-palette="
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html[data-ag-cs-style][data-ag-cs-palette-auto] :is(.agy-shell, .agy-sheet, [data-testid="sidebar-split"] .bg-sidebar, [data-testid="planner-response-text"] pre > .bg-muted) {
+  html[data-ag-cs-style][data-ag-cs-palette-auto] :is(.agy-shell, .agy-sheet, [data-testid="sidebar-split"] .bg-sidebar, [data-testid="planner-response-text"] pre > .bg-muted, [data-testid="agent-response"] [data-markdown-root] pre > .bg-muted) {
     transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
   }
 }
@@ -1717,7 +1717,7 @@ html[data-ag-cs-style] [data-testid="thinking-collapsible-trigger"]:hover {
   background-color: var(--ag-cs-hover-wash) !important;
 }
 
-html[data-ag-cs-style] [data-testid="planner-response-text"] table {
+html[data-ag-cs-style] :is([data-testid="planner-response-text"], [data-testid="agent-response"] [data-markdown-root]) table {
   border-collapse: separate !important;
   border-spacing: 0 !important;
   border: 1px solid var(--ag-cs-border-1) !important;
@@ -1725,7 +1725,7 @@ html[data-ag-cs-style] [data-testid="planner-response-text"] table {
   overflow: hidden;
 }
 
-html[data-ag-cs-style] [data-testid="planner-response-text"] a {
+html[data-ag-cs-style] :is([data-testid="planner-response-text"], [data-testid="agent-response"] [data-markdown-root]) a {
   color: var(--link) !important;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--link) 55%, transparent);
@@ -1737,14 +1737,14 @@ html[data-ag-cs-style] .ag-cs-code-fold-toolbar {
   justify-content: flex-end;
 }
 
-html[data-ag-cs-style] [data-testid="planner-response-text"] pre > div > div:first-child:has(+ div > .code-block) {
+html[data-ag-cs-style] :is([data-testid="planner-response-text"], [data-testid="agent-response"] [data-markdown-root]) pre > div > div:first-child:has(+ div > .code-block) {
   position: sticky;
   top: 0;
   z-index: 2;
   background: var(--code-background, var(--muted));
 }
 
-html[data-ag-cs-style] [data-testid="planner-response-text"] kbd {
+html[data-ag-cs-style] :is([data-testid="planner-response-text"], [data-testid="agent-response"] [data-markdown-root]) kbd {
   padding: 0.07em 0.36em;
   border: 1px solid var(--ag-cs-border-2);
   border-radius: 4px;

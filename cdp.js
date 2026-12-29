@@ -166,6 +166,22 @@ function readPort() {
 }
 
 const SWARM_SIDECAR_URL_PREFIX = 'plugin://swarm--';
+const LOOPBACK_WS_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+function isLoopbackWsUrl(wsUrl, port) {
+  try {
+    const endpoint = new URL(wsUrl);
+    return (
+      endpoint.protocol === 'ws:' &&
+      LOOPBACK_WS_HOSTS.has(endpoint.hostname) &&
+      !endpoint.username &&
+      !endpoint.password &&
+      (!port || endpoint.port === String(port))
+    );
+  } catch {
+    return false;
+  }
+}
 
 function isLoopbackHttpUrl(lowerUrl, title = '') {
   if (/^https?:\/\/127\.0\.0\.1(?::\d+)?(?:\/|$)/.test(lowerUrl)) return true;
@@ -176,8 +192,9 @@ function isLoopbackHttpUrl(lowerUrl, title = '') {
   return false;
 }
 
-function isInjectableTarget(t) {
+function isInjectableTarget(t, port) {
   if (!t || !t.webSocketDebuggerUrl) return false;
+  if (!isLoopbackWsUrl(t.webSocketDebuggerUrl, port)) return false;
   const url = typeof t.url === 'string' ? t.url : '';
   const lowerUrl = url.toLowerCase();
   if (lowerUrl.startsWith('devtools://') || lowerUrl.startsWith('data:')) return false;
@@ -196,7 +213,7 @@ async function listPages(port) {
     signal: AbortSignal.timeout(2000),
   });
   const targets = await res.json();
-  return targets.filter(isInjectableTarget);
+  return targets.filter((t) => isInjectableTarget(t));
 }
 
 class CdpSession {
